@@ -1,0 +1,9 @@
+{
+  "name": "feedi-api",
+  "version": "0.1.0",
+  "description": "Query your Feedi feedback from Claude Code via the read-only Feedi REST API.",
+  "author": { "name": "Feedi", "url": "https://feedi.dev" },
+  "homepage": "https://feedi.dev",
+  "repository": "https://github.com/getfeedi/feedi-claude-plugin",
+  "license": "MIT"
+}

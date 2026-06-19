@@ -1,0 +1,11 @@
+{
+  "name": "feedi",
+  "owner": { "name": "Feedi", "url": "https://feedi.dev" },
+  "plugins": [
+    {
+      "name": "feedi-api",
+      "source": "./",
+      "description": "Read your Feedi feedback from Claude Code via the Feedi REST API."
+    }
+  ]
+}
