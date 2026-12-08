@@ -121,7 +121,8 @@ checking it exists (`command -v jq`).
 - Lists: `{ "data": [...], "next_cursor": "…" | null }`. Single item:
   `{ "data": {...} }`. Errors: `{ "error": "<code>", "message"?: "…" }`.
 - **Feedback**: `id`, `message`, `reporter_email` (nullable), `status`,
-  `received_at` (ISO 8601), `tags` (string array), `app`
+  `received_at` (ISO 8601), `environment` (`production`, `staging`, or
+  `development`), `tags` (string array), `app`
   (`{ id, name, platform }` or null), `project` (`{ id, name }`).
 - **Feedback detail** adds:
   - `metadata.built_in`: optional `appVersion`, `buildNumber`, `iOSVersion`,
@@ -129,10 +130,15 @@ checking it exists (`command -v jq`).
   - `metadata.custom`: string → string.
   - `delivery`: `[{ channel, status, external_url }]`, where `channel` is
     `email`, `webhook`, or `github`, and `status` is `pending`, `sent`,
-    `failed`, `disabled`, or `not connected`.
+    `failed`, `skipped`, `disabled`, or `not connected`. `skipped` means the
+    feedback came from a non-production build variant that has deliveries
+    turned off.
 - **Project**: `{ id, name, slug, created_at }`.
-- **App**: `{ id, project_id, name, slug, platform, app_identifier, region }`.
-  `platform` is `ios` or `android`.
+- **App**: `{ id, project_id, name, slug, platform, app_identifier,
+  identifier_variants, region }`. `platform` is `ios` or `android`.
+  `identifier_variants` is `[{ identifier, environment }]`: extra bundle IDs /
+  application IDs registered as build variants (`environment` is `staging` or
+  `development`); `app_identifier` stays the production identifier.
 - **Tag**: `{ tag, count }`.
 
 ## Errors

@@ -4,6 +4,11 @@ Installed copies of the plugin update only when `version` in
 `.claude-plugin/plugin.json` changes. Bump it (semver) and add an entry here for
 every change to `skills/`, `commands/`, or the manifest. CI enforces the bump.
 
+## 0.2.0 — 2026-12-08
+
+- Read API contract: feedback gains `environment`; app gains
+  `identifier_variants`; delivery `status` can be `skipped`.
+
 ## 0.1.0 — 2026-12-08
 
 First public release.
