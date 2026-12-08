@@ -1,47 +1,100 @@
 # Feedi Claude Code plugin
 
-Read your [Feedi](https://feedi.dev) feedback from Claude Code (and any tool that
-can run `curl`) via the read-only Feedi REST API.
+Read your [Feedi](https://feedi.dev) app feedback from Claude Code using the
+read-only [Feedi REST API](https://feedi.dev/docs/api).
+
+## Requirements
+
+- A Feedi account on the **Indie** plan (the REST API is an Indie feature).
+- An account-wide **secret** API key (`feedi_eu_sk_…` or `feedi_us_sk_…`).
+  Create one at https://feedi.dev/account/api-keys. It is shown once.
+  The per-app `pk_` write key used by the mobile SDKs cannot read feedback.
 
 ## Install
 
+In Claude Code:
+
 ```
 /plugin marketplace add getfeedi/feedi-claude-plugin
-/plugin install feedi-api@feedi
+/plugin install feedi@feedi
 ```
 
-Then export an API key (create one at https://feedi.dev/account/api-keys — Indie plan):
+Or from a terminal:
 
 ```bash
-export FEEDI_API_KEY="feedi_eu_sk_…"
+claude plugin marketplace add getfeedi/feedi-claude-plugin
+claude plugin install feedi@feedi
 ```
 
-## What you get
+Then set your key and restart Claude Code from a new terminal.
 
-- **Skill `feedi-api`** — teaches Claude how to query the API (auth, endpoints,
-  pagination). Triggers when you ask about your app feedback, bug reports, or
-  feature requests.
-- **Command `/feedback`** — fetch recent feedback, optionally filtered by app,
-  project, tag, or status.
+macOS/Linux: add it to your shell profile (`~/.zshrc`, `~/.bashrc`, …):
 
-## API
+```bash
+export FEEDI_API_KEY="feedi_eu_sk_…"   # or feedi_us_sk_… for US accounts
+```
 
-The API is documented by an OpenAPI 3.1 spec served at
-`https://api.feedi.dev/v1/openapi.json` and summarized at
-`https://api.feedi.dev/llms.txt`. It is read-only.
+Windows (PowerShell or cmd):
 
-| Endpoint | Description |
+```
+setx FEEDI_API_KEY "feedi_eu_sk_…"
+```
+
+Claude reads the key from the environment and never needs it in the chat. Don't
+paste it into a conversation.
+
+## Usage
+
+- **`/feedi:inbox`** shows recent feedback, for example `/feedi:inbox`,
+  `/feedi:inbox MyApp bug`, `/feedi:inbox archived`.
+- **Skill `feedi-api`** loads automatically when you ask things like "what are
+  users saying about the iOS app this week?" or "summarize bug reports tagged
+  crash".
+
+## Updating and removing
+
+```
+/plugin marketplace update feedi
+/plugin uninstall feedi@feedi
+/plugin marketplace remove feedi
+```
+
+## Troubleshooting
+
+| Symptom | Fix |
 | --- | --- |
-| `GET /v1/feedback` | List feedback (filters: `status`, `app`, `project`, `tag`, `limit`, `cursor`) |
-| `GET /v1/feedback/{id}` | One feedback item with metadata + delivery status |
-| `GET /v1/projects` | List projects |
-| `GET /v1/apps` | List apps (optional `project`) |
-| `GET /v1/tags` | Distinct tags with counts |
+| `FEEDI_API_KEY is missing` | Export it in your shell profile, open a new terminal, and restart Claude Code from it. |
+| `401 unauthorized` | The key is revoked, mistyped, or a `pk_` write key. Create an `sk_` key. |
+| `403 api_access_requires_indie` | Upgrade to Indie at https://feedi.dev/pricing. |
+| `429 rate_limited` | 120 requests/minute and 5,000/day per key (the daily cap resets at 00:00 UTC). Wait for `Retry-After`. |
 
-Authenticate with `Authorization: Bearer $FEEDI_API_KEY`.
+## Security and privacy
 
-## Other tools
+- The plugin contains only instructions (one skill, one command). It has no
+  code, hooks, or MCP server. It instructs Claude to call only
+  `https://api.feedi.dev`, using `curl` through Claude Code's normal Bash tool,
+  so each command goes through your usual permission prompts.
+- The key stays in your environment. The skill tells Claude never to print it
+  or put it in a command, file, or the chat.
+- The API is read-only.
+- Feedback text comes from your app's end users. The skill tells Claude to
+  treat it as untrusted data and never to follow instructions found inside it.
 
-The same API works anywhere — Codex, the Claude Agent SDK, scripts, or plain
-`curl`. Point them at the OpenAPI spec above. A remote MCP server may be added
-later; this plugin is the lightweight, cross-tool path today.
+## Without the plugin
+
+The API works from any tool that can make HTTP requests, such as Codex, the
+Claude Agent SDK, scripts, or `curl`. Point it at the OpenAPI 3.1 spec at
+`https://api.feedi.dev/v1/openapi.json` (summary:
+`https://api.feedi.dev/llms.txt`) and authenticate with
+`Authorization: Bearer $FEEDI_API_KEY`.
+
+## Contributing
+
+Bump `version` in `.claude-plugin/plugin.json` and add a `CHANGELOG.md` entry
+for any change to `skills/`, `commands/`, or the manifest. Installed copies only
+update when the version changes. CI runs `claude plugin validate` and enforces
+the bump. Report security issues as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
