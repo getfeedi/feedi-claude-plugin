@@ -1,11 +1,16 @@
 {
   "name": "feedi",
   "owner": { "name": "Feedi", "url": "https://feedi.dev" },
+  "metadata": {
+    "description": "Official Feedi plugins for Claude Code."
+  },
   "plugins": [
     {
-      "name": "feedi-api",
+      "name": "feedi",
       "source": "./",
-      "description": "Read your Feedi feedback from Claude Code via the Feedi REST API."
+      "description": "Read your Feedi app feedback from Claude Code via the read-only Feedi REST API.",
+      "homepage": "https://feedi.dev/docs/api",
+      "license": "MIT"
     }
   ]
 }

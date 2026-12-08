@@ -1,9 +1,10 @@
 {
-  "name": "feedi-api",
+  "name": "feedi",
   "version": "0.1.0",
-  "description": "Query your Feedi feedback from Claude Code via the read-only Feedi REST API.",
+  "description": "Read your Feedi app feedback from Claude Code via the read-only Feedi REST API.",
   "author": { "name": "Feedi", "url": "https://feedi.dev" },
-  "homepage": "https://feedi.dev",
+  "homepage": "https://feedi.dev/docs/api",
   "repository": "https://github.com/getfeedi/feedi-claude-plugin",
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": ["feedi", "feedback", "mobile", "ios", "android", "rest-api"]
 }
