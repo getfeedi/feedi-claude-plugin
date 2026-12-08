@@ -1,0 +1,66 @@
+name: Validate plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # Pinned so an upstream validator change can't turn main red on its own.
+      # Bump deliberately and re-run validate locally first.
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code@2.1.334
+      - name: Validate plugin and marketplace manifests
+        run: claude plugin validate .
+      - name: Check plugin and marketplace names stay in sync
+        run: |
+          node -e '
+            const fs = require("fs");
+            const plugin = JSON.parse(fs.readFileSync(".claude-plugin/plugin.json", "utf8"));
+            const market = JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8"));
+            const entry = market.plugins.find((p) => p.source === "./");
+            if (!entry || entry.name !== plugin.name) {
+              console.error(`marketplace entry name (${entry && entry.name}) must equal plugin.json name (${plugin.name})`);
+              process.exit(1);
+            }
+            if (!/^\d+\.\d+\.\d+$/.test(plugin.version || "")) {
+              console.error("plugin.json version must be semver (x.y.z)");
+              process.exit(1);
+            }
+            console.log(`ok: ${plugin.name}@${market.name} v${plugin.version}`);
+          '
+      # Installed users only receive changes when plugin.json "version" changes,
+      # so any change to what Claude loads must bump it.
+      - name: Require a version bump when plugin content changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "No base commit to compare against; skipping."
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE_SHA" HEAD -- skills commands .claude-plugin/plugin.json)
+          if [ -z "$changed" ]; then
+            echo "No plugin content changed."
+            exit 0
+          fi
+          old=$(git show "$BASE_SHA:.claude-plugin/plugin.json" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).version||"")}catch{console.log("")}})')
+          new=$(node -p 'require("./.claude-plugin/plugin.json").version')
+          if [ -n "$old" ] && [ "$old" = "$new" ]; then
+            echo "Plugin content changed but version is still $new. Bump .claude-plugin/plugin.json and add a CHANGELOG entry:"
+            echo "$changed"
+            exit 1
+          fi
+          echo "Version $old -> $new"
