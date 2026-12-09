@@ -1,7 +1,7 @@
 {
   "name": "feedi",
-  "version": "0.2.0",
-  "description": "Read your Feedi app feedback from Claude Code via the read-only Feedi REST API.",
+  "version": "0.3.0",
+  "description": "Read your Feedi app feedback, and set up projects and apps, from Claude Code via the Feedi REST API.",
   "author": { "name": "Feedi", "url": "https://feedi.dev" },
   "homepage": "https://feedi.dev/docs/api",
   "repository": "https://github.com/getfeedi/feedi-claude-plugin",

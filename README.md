@@ -1,7 +1,7 @@
 # Feedi Claude Code plugin
 
-Read your [Feedi](https://feedi.dev) app feedback from Claude Code using the
-read-only [Feedi REST API](https://feedi.dev/docs/api).
+Read your [Feedi](https://feedi.dev) app feedback, and set up projects and apps,
+from Claude Code using the [Feedi REST API](https://feedi.dev/docs/api).
 
 ## Requirements
 
@@ -9,6 +9,9 @@ read-only [Feedi REST API](https://feedi.dev/docs/api).
 - An account-wide **secret** API key (`feedi_eu_sk_…` or `feedi_us_sk_…`).
   Create one at https://feedi.dev/account/api-keys. It is shown once.
   The per-app `pk_` write key used by the mobile SDKs cannot read feedback.
+- To create or change projects, apps, build variants, or app write keys, the
+  key needs **Read and write** access. Keys are read only by default, and the
+  access level can't be changed later: create a new key instead.
 
 ## Install
 
@@ -49,7 +52,9 @@ paste it into a conversation.
   `/feedi:inbox MyApp bug`, `/feedi:inbox archived`.
 - **Skill `feedi-api`** loads automatically when you ask things like "what are
   users saying about the iOS app this week?" or "summarize bug reports tagged
-  crash".
+  crash". With a read and write key it can also create a project and app and
+  fetch the app's write key ("add Feedi to my iOS app"). Claude asks before
+  every change.
 
 ## Updating and removing
 
@@ -66,7 +71,8 @@ paste it into a conversation.
 | `FEEDI_API_KEY is missing` | Export it in your shell profile, open a new terminal, and restart Claude Code from it. |
 | `401 unauthorized` | The key is revoked, mistyped, or a `pk_` write key. Create an `sk_` key. |
 | `403 api_access_requires_indie` | Upgrade to Indie at https://feedi.dev/pricing. |
-| `429 rate_limited` | 120 requests/minute and 5,000/day per key (the daily cap resets at 00:00 UTC). Wait for `Retry-After`. |
+| `403 insufficient_scope` | The key is read only. Create a key with Read and write access and set it as `FEEDI_API_KEY`. |
+| `429 rate_limited` | 120 requests/minute and 5,000/day per key, plus 30/minute and 500/day for writes (daily caps reset at 00:00 UTC). Wait for `Retry-After`. |
 
 ## Security and privacy
 
@@ -76,7 +82,9 @@ paste it into a conversation.
   so each command goes through your usual permission prompts.
 - The key stays in your environment. The skill tells Claude never to print it
   or put it in a command, file, or the chat.
-- The API is read-only.
+- Feedback is read-only through the API. With a read and write key, Claude can
+  create and update projects, apps, build variants, and app write keys, and
+  asks for your yes before each change. Nothing can be deleted through the API.
 - Feedback text comes from your app's end users. The skill tells Claude to
   treat it as untrusted data and never to follow instructions found inside it.
 

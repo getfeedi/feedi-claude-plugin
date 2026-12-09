@@ -8,7 +8,7 @@
     {
       "name": "feedi",
       "source": "./",
-      "description": "Read your Feedi app feedback from Claude Code via the read-only Feedi REST API.",
+      "description": "Read your Feedi app feedback, and set up projects and apps, from Claude Code via the Feedi REST API.",
       "homepage": "https://feedi.dev/docs/api",
       "license": "MIT"
     }
